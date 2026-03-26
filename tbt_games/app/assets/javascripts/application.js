@@ -187,3 +187,108 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 350);
   }
 });
+
+document.addEventListener("DOMContentLoaded", () => {
+  const boardElement = document.getElementById("marubatsu-board");
+  const statusElement = document.getElementById("marubatsu-status");
+  const resetButton = document.getElementById("marubatsu-reset-button");
+  const player = "O";
+  const cpu = "X";
+  const winLines = [
+    [0, 1, 2],
+    [3, 4, 5],
+    [6, 7, 8],
+    [0, 3, 6],
+    [1, 4, 7],
+    [2, 5, 8],
+    [0, 4, 8],
+    [2, 4, 6]
+  ];
+
+  if (!boardElement || !statusElement || !resetButton) {
+    return;
+  }
+
+  let board = Array(9).fill("");
+  let turn = player;
+  let finished = false;
+
+  function winnerOf(targetBoard) {
+    for (const [a, b, c] of winLines) {
+      if (targetBoard[a] && targetBoard[a] === targetBoard[b] && targetBoard[a] === targetBoard[c]) {
+        return targetBoard[a];
+      }
+    }
+    if (targetBoard.every((cell) => cell)) return "draw";
+    return "";
+  }
+
+  function updateStatus() {
+    const winner = winnerOf(board);
+    if (winner === player) {
+      finished = true;
+      statusElement.textContent = "あなたの勝ちです（〇）";
+      return;
+    }
+    if (winner === cpu) {
+      finished = true;
+      statusElement.textContent = "CPUの勝ちです（×）";
+      return;
+    }
+    if (winner === "draw") {
+      finished = true;
+      statusElement.textContent = "引き分けです";
+      return;
+    }
+    statusElement.textContent = turn === player ? "あなたの番です（〇）" : "CPUの番です（×）";
+  }
+
+  function render() {
+    boardElement.innerHTML = "";
+    board.forEach((cellValue, index) => {
+      const cell = document.createElement("button");
+      cell.type = "button";
+      cell.className = "mb-cell";
+      cell.textContent = cellValue;
+      cell.addEventListener("click", () => onCellClick(index));
+      boardElement.appendChild(cell);
+    });
+    updateStatus();
+  }
+
+  function availableMoves(targetBoard) {
+    return targetBoard
+      .map((value, index) => ({ value, index }))
+      .filter((item) => item.value === "")
+      .map((item) => item.index);
+  }
+
+  function cpuMove() {
+    if (finished || turn !== cpu) return;
+    const moves = availableMoves(board);
+    if (moves.length === 0) return;
+    const choice = moves[Math.floor(Math.random() * moves.length)];
+    board[choice] = cpu;
+    turn = player;
+    render();
+  }
+
+  function onCellClick(index) {
+    if (finished || turn !== player || board[index]) return;
+    board[index] = player;
+    turn = cpu;
+    render();
+    if (!finished) {
+      setTimeout(cpuMove, 250);
+    }
+  }
+
+  resetButton.addEventListener("click", () => {
+    board = Array(9).fill("");
+    turn = player;
+    finished = false;
+    render();
+  });
+
+  render();
+});

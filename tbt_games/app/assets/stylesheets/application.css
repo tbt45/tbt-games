@@ -78,3 +78,21 @@ body {
   margin-top: 12px;
   padding: 8px 12px;
 }
+
+#marubatsu-board {
+  display: grid;
+  grid-template-columns: repeat(3, 72px);
+  gap: 8px;
+  margin-top: 12px;
+  margin-bottom: 12px;
+}
+
+.mb-cell {
+  width: 72px;
+  height: 72px;
+  font-size: 36px;
+  font-weight: bold;
+  border: 1px solid #bbb;
+  background: #fff;
+  cursor: pointer;
+}
