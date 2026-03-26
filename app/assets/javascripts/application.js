@@ -583,3 +583,190 @@ document.addEventListener("DOMContentLoaded", () => {
 
   resetGame();
 });
+
+document.addEventListener("DOMContentLoaded", () => {
+  const mapElement = document.getElementById("rpg-map");
+  const statusElement = document.getElementById("rpg-status");
+  const battleRoot = document.getElementById("rpg-battle");
+  const battleStatusElement = document.getElementById("rpg-battle-status");
+  const hpElement = document.getElementById("rpg-hp");
+  const attackButton = document.getElementById("rpg-attack-button");
+  const escapeButton = document.getElementById("rpg-escape-button");
+
+  if (!mapElement || !statusElement || !battleRoot || !battleStatusElement || !hpElement || !attackButton || !escapeButton) {
+    return;
+  }
+
+  const tileSize = 10;
+  const tileTypes = {
+    grass: "grass",
+    road: "road",
+    water: "water",
+    tree: "tree",
+    house: "house",
+    fence: "fence"
+  };
+  const village = [
+    "WWWWWWWWWW",
+    "WGGGGGGGGW",
+    "WGHHFGGGGW",
+    "WGRRFRTRGW",
+    "WGRRRRRTGW",
+    "WGRGTRGRTW",
+    "WGRGTRGGGW",
+    "WGRRRRRRGW",
+    "WGGGGGGGGW",
+    "WWWWWWWWWW"
+  ];
+  const npcStart = { row: 6, col: 7 };
+  let player = { row: 2, col: 2, hp: 30, maxHp: 30 };
+  let npc = { row: npcStart.row, col: npcStart.col, alive: true };
+  let inBattle = false;
+  let slime = null;
+  let encounterCount = 0;
+
+  function tileAt(row, col) {
+    const raw = village[row] && village[row][col];
+    if (raw === "W") return tileTypes.water;
+    if (raw === "R") return tileTypes.road;
+    if (raw === "T") return tileTypes.tree;
+    if (raw === "H") return tileTypes.house;
+    if (raw === "F") return tileTypes.fence;
+    return tileTypes.grass;
+  }
+
+  function canMoveTo(row, col) {
+    if (row < 0 || row >= tileSize || col < 0 || col >= tileSize) return false;
+    const tile = tileAt(row, col);
+    return ![tileTypes.water, tileTypes.tree, tileTypes.house, tileTypes.fence].includes(tile);
+  }
+
+  function drawMap() {
+    mapElement.innerHTML = "";
+    for (let r = 0; r < tileSize; r += 1) {
+      for (let c = 0; c < tileSize; c += 1) {
+        const cell = document.createElement("div");
+        cell.className = `rpg-tile ${tileAt(r, c)}`;
+        if (npc.alive && npc.row === r && npc.col === c) {
+          cell.classList.add("npc");
+          const npcSprite = document.createElement("div");
+          npcSprite.className = "sprite npc-sprite";
+          cell.appendChild(npcSprite);
+          cell.title = "村人(スライムトレーナー)";
+        }
+        if (player.row === r && player.col === c) {
+          cell.classList.add("player");
+          const playerSprite = document.createElement("div");
+          playerSprite.className = "sprite player-sprite";
+          playerSprite.innerHTML = "<span class='sword'></span>";
+          cell.appendChild(playerSprite);
+          cell.title = "あなた";
+        }
+        mapElement.appendChild(cell);
+      }
+    }
+  }
+
+  function showBattle(show) {
+    battleRoot.classList.toggle("hidden", !show);
+  }
+
+  function updateHpText() {
+    if (!inBattle || !slime) return;
+    hpElement.textContent = `あなた HP ${player.hp}/${player.maxHp}  |  スライム HP ${slime.hp}/${slime.maxHp}`;
+  }
+
+  function endBattle(message) {
+    inBattle = false;
+    slime = null;
+    showBattle(false);
+    statusElement.textContent = message;
+    drawMap();
+  }
+
+  function enemyTurn() {
+    if (!inBattle || !slime) return;
+    const damage = 3 + Math.floor(Math.random() * 3);
+    player.hp = Math.max(0, player.hp - damage);
+    if (player.hp <= 0) {
+      battleStatusElement.textContent = `スライムの攻撃! ${damage} ダメージ。あなたは力尽きた...`;
+      updateHpText();
+      attackButton.disabled = true;
+      escapeButton.disabled = true;
+      statusElement.textContent = "ゲームオーバー。ページを再読み込みして再挑戦。";
+      return;
+    }
+    battleStatusElement.textContent = `スライムの攻撃! ${damage} ダメージ。`;
+    updateHpText();
+  }
+
+  function startBattle() {
+    if (inBattle || !npc.alive) return;
+    inBattle = true;
+    encounterCount += 1;
+    slime = { hp: 16 + encounterCount * 2, maxHp: 16 + encounterCount * 2 };
+    battleStatusElement.textContent = "村人がスライムをけしかけてきた!";
+    statusElement.textContent = "バトル発生! 攻撃か逃げるを選択";
+    attackButton.disabled = false;
+    escapeButton.disabled = false;
+    showBattle(true);
+    updateHpText();
+  }
+
+  function tryMove(dRow, dCol) {
+    if (inBattle || player.hp <= 0) return;
+    const nr = player.row + dRow;
+    const nc = player.col + dCol;
+    if (!canMoveTo(nr, nc)) return;
+    player.row = nr;
+    player.col = nc;
+    drawMap();
+    statusElement.textContent = "村を探索中。村人に話しかけるとスライム戦闘";
+    if (npc.alive && player.row === npc.row && player.col === npc.col) {
+      startBattle();
+    }
+  }
+
+  function onAttack() {
+    if (!inBattle || !slime || player.hp <= 0) return;
+    const damage = 5 + Math.floor(Math.random() * 4);
+    slime.hp = Math.max(0, slime.hp - damage);
+    if (slime.hp <= 0) {
+      battleStatusElement.textContent = `あなたの剣攻撃! ${damage} ダメージ。スライムを倒した!`;
+      updateHpText();
+      npc.alive = false;
+      endBattle("スライム討伐! 村は平和になった。");
+      return;
+    }
+    battleStatusElement.textContent = `あなたの剣攻撃! ${damage} ダメージ。`;
+    updateHpText();
+    setTimeout(enemyTurn, 250);
+  }
+
+  function onEscape() {
+    if (!inBattle || player.hp <= 0) return;
+    const escaped = Math.random() < 0.75;
+    if (escaped) {
+      endBattle("うまく逃げ切った。村の入口に戻る。");
+      player.row = 2;
+      player.col = 2;
+      drawMap();
+    } else {
+      battleStatusElement.textContent = "逃げられなかった!";
+      setTimeout(enemyTurn, 200);
+    }
+  }
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowUp" || event.key.toLowerCase() === "w") tryMove(-1, 0);
+    if (event.key === "ArrowDown" || event.key.toLowerCase() === "s") tryMove(1, 0);
+    if (event.key === "ArrowLeft" || event.key.toLowerCase() === "a") tryMove(0, -1);
+    if (event.key === "ArrowRight" || event.key.toLowerCase() === "d") tryMove(0, 1);
+  });
+
+  attackButton.addEventListener("click", onAttack);
+  escapeButton.addEventListener("click", onEscape);
+
+  drawMap();
+  showBattle(false);
+});

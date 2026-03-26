@@ -137,3 +137,152 @@ body {
   color: #555;
   font-size: 14px;
 }
+
+#rpg-map {
+  display: grid;
+  grid-template-columns: repeat(10, 34px);
+  grid-template-rows: repeat(10, 34px);
+  gap: 2px;
+  width: fit-content;
+  margin-bottom: 12px;
+  background: #303030;
+  padding: 6px;
+  border-radius: 8px;
+}
+
+.rpg-tile {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+.rpg-tile.grass {
+  background: radial-gradient(circle at 30% 30%, #95d37a, #73b35e 70%);
+}
+
+.rpg-tile.road {
+  background: linear-gradient(135deg, #cfb78f, #b79a72);
+}
+
+.rpg-tile.water {
+  background: linear-gradient(160deg, #4f82c7, #2f5fa0);
+}
+
+.rpg-tile.tree {
+  background: radial-gradient(circle at 30% 30%, #5f9a56, #3d6a35 75%);
+}
+
+.rpg-tile.house {
+  background: linear-gradient(180deg, #7f5a46 45%, #d3b08c 45%);
+}
+
+.rpg-tile.fence {
+  background: repeating-linear-gradient(
+    90deg,
+    #9b7a4f 0 4px,
+    #b89265 4px 8px
+  );
+}
+
+.rpg-tile.npc {
+  z-index: 1;
+}
+
+.rpg-tile.player {
+  z-index: 2;
+}
+
+.sprite {
+  width: 20px;
+  height: 24px;
+  position: relative;
+}
+
+.player-sprite::before {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  top: 0;
+  left: 5px;
+  background: #f2d1aa;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+}
+
+.player-sprite::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 12px;
+  top: 10px;
+  left: 3px;
+  border-radius: 4px;
+  background: #2c58a3;
+}
+
+.player-sprite .sword {
+  position: absolute;
+  width: 3px;
+  height: 12px;
+  right: -2px;
+  top: 6px;
+  background: #d8dfe8;
+  border-radius: 2px;
+  transform: rotate(18deg);
+}
+
+.player-sprite .sword::after {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 3px;
+  left: -2px;
+  bottom: -2px;
+  background: #7c5736;
+  border-radius: 2px;
+}
+
+.npc-sprite::before {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  top: 0;
+  left: 5px;
+  background: #f0cfa6;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+}
+
+.npc-sprite::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 12px;
+  top: 10px;
+  left: 3px;
+  border-radius: 4px;
+  background: #4d7f47;
+}
+
+.rpg-battle {
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background: #fff;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.rpg-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.hidden {
+  display: none;
+}
