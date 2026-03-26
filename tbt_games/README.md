@@ -1,10 +1,16 @@
-# Othello App (Rails + JavaScript + Docker)
+# tbt_games
 
-CPU 対戦のオセロです。  
-プレイヤーは黒、CPU は白で、CPU は毎ターン「置ける場所からランダム」で着手します。  
-盤面状態は DB に保存されるため、ページをリロードしても続きから再開できます。
+Rails + JavaScript + Docker で作ったミニゲーム集です。
 
-## 起動方法 (Docker)
+## できること
+
+- オセロ（CPU対戦）
+- まるばつ（CPU対戦）
+- テトリス
+
+トップメニュー（`/`）から各ゲームに移動できます。
+
+## 起動方法
 
 ```bash
 docker compose up --build
@@ -12,11 +18,11 @@ docker compose up --build
 
 起動後に [http://localhost:3000](http://localhost:3000) を開いてください。
 
-## 仕様
+## オセロ画像の配置先
 
-- Rails + JavaScript で実装
-- 8x8 のオセロ盤
-- 置ける場所のヒント表示
-- CPU は合法手からランダム選択
-- 状態を SQLite に保存（リロード後も保持）
-- リセットボタンで初期配置へ戻す
+オセロのコマ画像は以下に配置できます。
+
+- `app/assets/images/othello/black.png`
+- `app/assets/images/othello/white.png`
+
+オセロ画面で「画像コマを使う」を切り替えると、画像表示/白黒表示を変更できます。
