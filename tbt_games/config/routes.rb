@@ -1,4 +1,5 @@
 Rails.application.routes.draw do
-  root "othello#index"
+  root "home#index"
+  get "othello", to: "othello#index"
   post "move", to: "othello#move"
 end
