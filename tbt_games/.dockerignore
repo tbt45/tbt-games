@@ -1,0 +1,8 @@
+.git
+log/*
+tmp/*
+tmp/pids/*
+tmp/cache/*
+tmp/sockets/*
+vendor/bundle
+node_modules
