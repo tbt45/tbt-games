@@ -63,6 +63,17 @@ body {
   background: #fafafa;
 }
 
+.stone-image {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 50%;
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  pointer-events: none;
+}
+
 .cell.hint::before {
   content: "";
   position: absolute;
@@ -77,6 +88,13 @@ body {
 #reset-button {
   margin-top: 12px;
   padding: 8px 12px;
+}
+
+.othello-controls {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 #marubatsu-board {

@@ -2,16 +2,22 @@ document.addEventListener("DOMContentLoaded", () => {
   const boardElement = document.getElementById("othello-board");
   const statusElement = document.getElementById("status");
   const resetButton = document.getElementById("reset-button");
+  const pieceStyleToggle = document.getElementById("piece-style-toggle");
   const size = 8;
   const player = 1;
   const cpu = 2;
+  const pieceStyleStorageKey = "othello-piece-style";
 
-  if (!boardElement || !statusElement || !resetButton) {
+  if (!boardElement || !statusElement || !resetButton || !pieceStyleToggle) {
     return;
   }
 
   let board = JSON.parse(boardElement.dataset.board);
   let turn = Number(boardElement.dataset.turn);
+  const blackImagePath = boardElement.dataset.blackImage;
+  const whiteImagePath = boardElement.dataset.whiteImage;
+  let useImagePieces = localStorage.getItem(pieceStyleStorageKey) !== "classic";
+  pieceStyleToggle.checked = useImagePieces;
 
   function inBounds(r, c) {
     return r >= 0 && r < size && c >= 0 && c < size;
@@ -157,8 +163,28 @@ document.addEventListener("DOMContentLoaded", () => {
         const cell = document.createElement("button");
         cell.type = "button";
         cell.className = "cell";
-        if (board[r][c] === 1) cell.classList.add("black");
-        if (board[r][c] === 2) cell.classList.add("white");
+        if (board[r][c] === 1) {
+          if (useImagePieces && blackImagePath) {
+            const img = document.createElement("img");
+            img.src = blackImagePath;
+            img.alt = "黒";
+            img.className = "stone-image";
+            cell.appendChild(img);
+          } else {
+            cell.classList.add("black");
+          }
+        }
+        if (board[r][c] === 2) {
+          if (useImagePieces && whiteImagePath) {
+            const img = document.createElement("img");
+            img.src = whiteImagePath;
+            img.alt = "白";
+            img.className = "stone-image";
+            cell.appendChild(img);
+          } else {
+            cell.classList.add("white");
+          }
+        }
         if (board[r][c] === 0 && turn === player && collectFlips(board, r, c, player).length > 0) {
           cell.classList.add("hint");
         }
@@ -177,6 +203,12 @@ document.addEventListener("DOMContentLoaded", () => {
     board[4][4] = 2;
     turn = player;
     await saveState();
+    render();
+  });
+
+  pieceStyleToggle.addEventListener("change", () => {
+    useImagePieces = pieceStyleToggle.checked;
+    localStorage.setItem(pieceStyleStorageKey, useImagePieces ? "image" : "classic");
     render();
   });
 

@@ -5,7 +5,15 @@
     id="othello-board"
     data-board="<%= @state.board.to_json %>"
     data-turn="<%= @state.turn %>"
+    data-black-image="<%= image_path('othello/black.png') %>"
+    data-white-image="<%= image_path('othello/white.png') %>"
   ></div>
-  <button id="reset-button" type="button">リセット</button>
+  <div class="othello-controls">
+    <button id="reset-button" type="button">リセット</button>
+    <label>
+      <input id="piece-style-toggle" type="checkbox" checked>
+      画像コマを使う
+    </label>
+  </div>
   <p><%= link_to "メニューに戻る", root_path %></p>
 </div>
