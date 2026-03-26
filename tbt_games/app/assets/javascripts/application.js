@@ -324,3 +324,262 @@ document.addEventListener("DOMContentLoaded", () => {
 
   render();
 });
+
+document.addEventListener("DOMContentLoaded", () => {
+  const boardElement = document.getElementById("tetris-board");
+  const statusElement = document.getElementById("tetris-status");
+  const scoreElement = document.getElementById("tetris-score");
+  const resetButton = document.getElementById("tetris-reset-button");
+  const rows = 20;
+  const cols = 10;
+  const emptyCell = 0;
+  const shapeNames = ["I", "O", "T", "S", "Z", "J", "L"];
+  const shapeMap = {
+    I: [[1, 1, 1, 1]],
+    O: [
+      [1, 1],
+      [1, 1]
+    ],
+    T: [
+      [0, 1, 0],
+      [1, 1, 1]
+    ],
+    S: [
+      [0, 1, 1],
+      [1, 1, 0]
+    ],
+    Z: [
+      [1, 1, 0],
+      [0, 1, 1]
+    ],
+    J: [
+      [1, 0, 0],
+      [1, 1, 1]
+    ],
+    L: [
+      [0, 0, 1],
+      [1, 1, 1]
+    ]
+  };
+  const colorMap = {
+    I: "#49c6e5",
+    O: "#f0cc4a",
+    T: "#b57de8",
+    S: "#66d17f",
+    Z: "#e36b6b",
+    J: "#6f90e6",
+    L: "#e6a36f"
+  };
+
+  if (!boardElement || !statusElement || !scoreElement || !resetButton) {
+    return;
+  }
+
+  let board = [];
+  let current = null;
+  let score = 0;
+  let timerId = null;
+  let gameOver = false;
+
+  function cloneMatrix(matrix) {
+    return matrix.map((row) => row.slice());
+  }
+
+  function createEmptyBoard() {
+    return Array.from({ length: rows }, () => Array.from({ length: cols }, () => emptyCell));
+  }
+
+  function randomShapeName() {
+    return shapeNames[Math.floor(Math.random() * shapeNames.length)];
+  }
+
+  function createPiece() {
+    const name = randomShapeName();
+    const matrix = cloneMatrix(shapeMap[name]);
+    return {
+      name,
+      color: colorMap[name],
+      matrix,
+      row: 0,
+      col: Math.floor((cols - matrix[0].length) / 2)
+    };
+  }
+
+  function rotateRight(matrix) {
+    const h = matrix.length;
+    const w = matrix[0].length;
+    const rotated = Array.from({ length: w }, () => Array.from({ length: h }, () => 0));
+    for (let r = 0; r < h; r += 1) {
+      for (let c = 0; c < w; c += 1) {
+        rotated[c][h - 1 - r] = matrix[r][c];
+      }
+    }
+    return rotated;
+  }
+
+  function collides(piece, dRow, dCol, nextMatrix) {
+    const matrix = nextMatrix || piece.matrix;
+    for (let r = 0; r < matrix.length; r += 1) {
+      for (let c = 0; c < matrix[r].length; c += 1) {
+        if (!matrix[r][c]) continue;
+        const nr = piece.row + dRow + r;
+        const nc = piece.col + dCol + c;
+        if (nc < 0 || nc >= cols || nr >= rows) return true;
+        if (nr >= 0 && board[nr][nc] !== emptyCell) return true;
+      }
+    }
+    return false;
+  }
+
+  function mergePiece(piece) {
+    for (let r = 0; r < piece.matrix.length; r += 1) {
+      for (let c = 0; c < piece.matrix[r].length; c += 1) {
+        if (!piece.matrix[r][c]) continue;
+        const nr = piece.row + r;
+        const nc = piece.col + c;
+        if (nr >= 0) {
+          board[nr][nc] = piece.color;
+        }
+      }
+    }
+  }
+
+  function clearLines() {
+    let cleared = 0;
+    for (let r = rows - 1; r >= 0; r -= 1) {
+      if (board[r].every((cell) => cell !== emptyCell)) {
+        board.splice(r, 1);
+        board.unshift(Array.from({ length: cols }, () => emptyCell));
+        cleared += 1;
+        r += 1;
+      }
+    }
+    if (cleared > 0) {
+      score += cleared * 100;
+    }
+  }
+
+  function spawnPiece() {
+    current = createPiece();
+    if (collides(current, 0, 0)) {
+      gameOver = true;
+      statusElement.textContent = "ゲームオーバー";
+      stopLoop();
+    }
+  }
+
+  function render() {
+    boardElement.innerHTML = "";
+    const display = board.map((row) => row.slice());
+    if (current && !gameOver) {
+      for (let r = 0; r < current.matrix.length; r += 1) {
+        for (let c = 0; c < current.matrix[r].length; c += 1) {
+          if (!current.matrix[r][c]) continue;
+          const nr = current.row + r;
+          const nc = current.col + c;
+          if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
+            display[nr][nc] = current.color;
+          }
+        }
+      }
+    }
+
+    for (let r = 0; r < rows; r += 1) {
+      for (let c = 0; c < cols; c += 1) {
+        const cell = document.createElement("div");
+        cell.className = "tetris-cell";
+        if (display[r][c] !== emptyCell) {
+          cell.style.backgroundColor = display[r][c];
+        }
+        boardElement.appendChild(cell);
+      }
+    }
+
+    if (!gameOver) {
+      statusElement.textContent = "プレイ中";
+    }
+    scoreElement.textContent = `スコア: ${score}`;
+  }
+
+  function lockAndContinue() {
+    mergePiece(current);
+    clearLines();
+    spawnPiece();
+    render();
+  }
+
+  function tick() {
+    if (!current || gameOver) return;
+    if (collides(current, 1, 0)) {
+      lockAndContinue();
+      return;
+    }
+    current.row += 1;
+    render();
+  }
+
+  function hardDrop() {
+    if (!current || gameOver) return;
+    while (!collides(current, 1, 0)) {
+      current.row += 1;
+    }
+    lockAndContinue();
+  }
+
+  function startLoop() {
+    stopLoop();
+    timerId = setInterval(tick, 550);
+  }
+
+  function stopLoop() {
+    if (timerId) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+  }
+
+  function resetGame() {
+    board = createEmptyBoard();
+    score = 0;
+    gameOver = false;
+    spawnPiece();
+    render();
+    startLoop();
+  }
+
+  function onKeyDown(event) {
+    if (!current || gameOver) return;
+    if (event.key === "ArrowLeft") {
+      if (!collides(current, 0, -1)) current.col -= 1;
+    } else if (event.key === "ArrowRight") {
+      if (!collides(current, 0, 1)) current.col += 1;
+    } else if (event.key === "ArrowDown") {
+      if (!collides(current, 1, 0)) {
+        current.row += 1;
+      } else {
+        lockAndContinue();
+      }
+    } else if (event.key === "ArrowUp") {
+      const rotated = rotateRight(current.matrix);
+      if (!collides(current, 0, 0, rotated)) {
+        current.matrix = rotated;
+      }
+    } else if (event.key === " ") {
+      event.preventDefault();
+      hardDrop();
+    }
+    render();
+  }
+
+  document.addEventListener("keydown", onKeyDown);
+  window.addEventListener("beforeunload", () => {
+    stopLoop();
+    document.removeEventListener("keydown", onKeyDown);
+  });
+
+  resetButton.addEventListener("click", () => {
+    resetGame();
+  });
+
+  resetGame();
+});

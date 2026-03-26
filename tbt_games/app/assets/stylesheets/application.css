@@ -114,3 +114,26 @@ body {
   background: #fff;
   cursor: pointer;
 }
+
+#tetris-board {
+  display: grid;
+  grid-template-columns: repeat(10, 28px);
+  grid-template-rows: repeat(20, 28px);
+  gap: 1px;
+  width: fit-content;
+  background: #222;
+  padding: 6px;
+  border-radius: 6px;
+  margin-bottom: 12px;
+}
+
+.tetris-cell {
+  width: 28px;
+  height: 28px;
+  background: #111;
+}
+
+.tetris-help {
+  color: #555;
+  font-size: 14px;
+}
